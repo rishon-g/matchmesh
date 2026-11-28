@@ -110,6 +110,13 @@ TEST_F(SimClusterTest, ControlsThatChangeNothingLogNothing) {
     EXPECT_EQ(cluster_.events().size(), 2U);
 }
 
+TEST_F(SimClusterTest, ANegativeRateIsClampedToNoTraffic) {
+    cluster_.set_rate(-10.0);
+    EXPECT_EQ(cluster_.rate(), 0.0);
+    cluster_.advance(5 * kSecond);
+    EXPECT_EQ(cluster_.invariants().acknowledged, 0U);
+}
+
 TEST_F(SimClusterTest, ShortAdvancesAddUp) {
     // One display frame at 60 Hz is 16.7 ms: less than two 10 ms steps.
     for (int frame = 0; frame < 600; ++frame) {
