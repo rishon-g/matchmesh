@@ -95,6 +95,21 @@ TEST_F(SimClusterTest, TrafficCanBeStoppedAndRestarted) {
     EXPECT_GT(cluster_.invariants().acknowledged, 0U);
 }
 
+TEST_F(SimClusterTest, ControlsThatChangeNothingLogNothing) {
+    cluster_.restart("node-a");  // already up
+    cluster_.kill("node-z");     // not in the cluster
+    cluster_.restart("node-z");
+    cluster_.heal();             // not split
+    EXPECT_TRUE(cluster_.events().empty());
+    EXPECT_FALSE(cluster_.is_up("node-z"));
+
+    cluster_.kill("node-b");
+    cluster_.kill("node-b");  // already down
+    cluster_.split();
+    cluster_.split();  // already split
+    EXPECT_EQ(cluster_.events().size(), 2U);
+}
+
 TEST_F(SimClusterTest, ShortAdvancesAddUp) {
     // One display frame at 60 Hz is 16.7 ms: less than two 10 ms steps.
     for (int frame = 0; frame < 600; ++frame) {
