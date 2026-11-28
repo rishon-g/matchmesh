@@ -311,6 +311,16 @@ TEST(MembershipTest, AContactClaimingToBeUsCannotChangeOurIncarnation) {
     EXPECT_TRUE(published->lists("node-a", 7));
 }
 
+TEST(MembershipTest, AOneNodeClusterPublishesItselfOnceAndThenNothing) {
+    Membership a("node-a", {"node-a"}, TimePoint{}, {}, 7);
+    const auto published = a.tick(TimePoint{} + 10s);  // no peers to wait for or suspect
+    ASSERT_TRUE(published.has_value());
+    EXPECT_EQ(published->epoch, 1u);
+    EXPECT_EQ(published->members, (Names{"node-a"}));
+    EXPECT_TRUE(published->lists("node-a", 7));
+    EXPECT_FALSE(a.tick(TimePoint{} + 20s).has_value());
+}
+
 // ---- Concurrency ----
 
 TEST(MembershipTest, SafeToUseFromManyThreadsAtOnce) {
