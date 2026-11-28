@@ -96,6 +96,20 @@ TEST(InvariantTest, MembersWhoDisagreeAboutTheirLobbyAreCaught) {
     EXPECT_GE(report.bad_lobbies, 1u);
 }
 
+TEST(InvariantTest, TwoDisjointLobbiesSharingAnIDAreCaught) {
+    const std::vector<std::string> other = {"e", "f", "g", "h"};
+    auto players = healthy();
+    players[4] = in_lobby("e", "L1", other);
+    players[5] = in_lobby("f", "L1", other);
+    const InvariantReport report = check_invariants(players);
+    EXPECT_FALSE(report.ok());
+    EXPECT_EQ(report.bad_lobbies, 1u);
+    ASSERT_FALSE(report.problems.empty());
+    EXPECT_NE(report.problems.front().find("two different lobbies share the ID L1"),
+              std::string::npos)
+        << report.problems.front();
+}
+
 TEST(InvariantTest, ALobbyMixingQueuesIsCaught) {
     auto players = healthy();
     players[3] = in_lobby("d", "L1", kABCD, 2'200);  // a different skill bracket
