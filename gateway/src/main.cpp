@@ -74,7 +74,9 @@ int main(int argc, char** argv) {
     Options options;
     if (!parse_args(argc, argv, options)) {
         std::cerr << "usage: matchmesh_gateway --nodes id=host:port,... [--listen host:port] "
-                     "[--interval ms]\n";
+                     "[--interval ms]\n"
+                  << "--nodes and --listen may instead come from MATCHMESH_PEERS and "
+                     "MATCHMESH_GATEWAY_LISTEN\n";
         return EXIT_FAILURE;
     }
     std::map<std::string, std::string> nodes;
