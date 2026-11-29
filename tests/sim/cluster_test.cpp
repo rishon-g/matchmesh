@@ -49,6 +49,21 @@ TEST_F(SimClusterTest, AKilledNodesQueuesMoveToTheirBackupsWithEveryPlayer) {
     expect_safe(cluster_.invariants());
 }
 
+TEST_F(SimClusterTest, AQueuesServingNodeIsLiveAndChangesWhenThatNodeDies) {
+    cluster_.advance(5 * kSecond);
+    const std::string queue = "us-west/ranked/3";  // ratings 1500-1999, the busiest bracket
+    const std::string first = cluster_.serving_node(queue);
+    ASSERT_FALSE(first.empty());
+    EXPECT_TRUE(cluster_.is_up(first));
+    EXPECT_EQ(cluster_.serving_node("mars/ranked/3"), "");  // no such queue
+
+    cluster_.kill(first);
+    cluster_.advance(5 * kSecond);
+    const std::string second = cluster_.serving_node(queue);
+    EXPECT_FALSE(second.empty());
+    EXPECT_NE(second, first);
+}
+
 TEST_F(SimClusterTest, ARestartedNodeRejoinsAndGetsItsQueuesBack) {
     cluster_.advance(5 * kSecond);
     cluster_.kill("node-b");
