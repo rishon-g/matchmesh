@@ -264,6 +264,20 @@ TEST_F(MatcherTest, LongestWaitingPlayerIsServedBeforeATighterNewcomerGroup) {
     EXPECT_EQ(queue_.begin()->player.id, "n4");
 }
 
+TEST_F(MatcherTest, AmongEqualWaitsTheEarliestArrivalIsServedFirst) {
+    // Everyone joined at t0_, but "h1" was enqueued first, so its group forms
+    // first even though the low group sorts ahead of it by rating.
+    add({{"h1", 1300}, {"l1", 1000}, {"l2", 1010}, {"l3", 1020}, {"l4", 1030},
+         {"h2", 1310}, {"h3", 1320}, {"h4", 1330}},
+        t0_);
+
+    const auto lobbies = matcher_.match(queue_, t0_);
+
+    ASSERT_EQ(lobbies.size(), 2u);
+    EXPECT_EQ(ids_of(lobbies[0]), (std::vector<std::string>{"h1", "h2", "h3", "h4"}));
+    EXPECT_EQ(ids_of(lobbies[1]), (std::vector<std::string>{"l1", "l2", "l3", "l4"}));
+}
+
 TEST_F(MatcherTest, NewcomersAloneDoNotWidenTheWindow) {
     // Same group, but nobody has waited: spread 220 is too wide.
     add({{"alice", 1000}, {"n1", 1150}, {"n2", 1200}, {"n3", 1220}}, t0_);
