@@ -3,6 +3,7 @@
 // does (failover without losing anyone, rejoining, split brain).
 
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -34,6 +35,15 @@ TEST_F(SimClusterTest, FormsAViewAndMatchesPlayers) {
     EXPECT_GT(checks.in_lobby, 100U);
     EXPECT_EQ(checks.contested_queues, 0U);
     expect_safe(checks);
+}
+
+TEST(SimClusterConfigTest, ACustomNodeListIsTheClustersMembership) {
+    const std::vector<std::string> nodes = {"x", "y", "z"};
+    Cluster cluster{SimConfig{.nodes = nodes, .seed = 3}};
+    EXPECT_EQ(cluster.node_ids(), nodes);
+
+    cluster.advance(5 * kSecond);
+    EXPECT_EQ(cluster.members(), nodes);
 }
 
 TEST_F(SimClusterTest, AKilledNodesQueuesMoveToTheirBackupsWithEveryPlayer) {
