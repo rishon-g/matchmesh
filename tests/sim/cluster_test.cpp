@@ -101,6 +101,14 @@ TEST_F(SimClusterTest, ASplitServesTheSameQueuesTwiceUntilItHeals) {
     EXPECT_EQ(cluster_.invariants().contested_queues, 0U);
 }
 
+TEST_F(SimClusterTest, IsSplitFollowsSplitAndHeal) {
+    EXPECT_FALSE(cluster_.is_split());
+    cluster_.split();
+    EXPECT_TRUE(cluster_.is_split());
+    cluster_.heal();
+    EXPECT_FALSE(cluster_.is_split());
+}
+
 TEST_F(SimClusterTest, TrafficCanBeStoppedAndRestarted) {
     cluster_.set_rate(0.0);
     cluster_.advance(5 * kSecond);
