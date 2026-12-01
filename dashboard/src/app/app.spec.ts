@@ -90,6 +90,10 @@ describe('ago', () => {
     expect(ago(0, 12_000)).toBe('12 s ago');
     expect(ago(0, 185_000)).toBe('3 min ago');
   });
+
+  it('says "just now" for a lobby stamped ahead of the local clock', () => {
+    expect(ago(20_000, 5_000)).toBe('just now');
+  });
 });
 
 describe('reconnectDelay', () => {
