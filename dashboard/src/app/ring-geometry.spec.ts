@@ -72,4 +72,9 @@ describe('colourFor', () => {
     expect(colourFor(ids, 'node-b')).toBe(NODE_COLOURS[1]);
     expect(colourFor(ids, 'node-z')).toBe('#8A97A8');
   });
+
+  it('starts the palette again once there are more nodes than colours', () => {
+    const ids = Array.from({ length: NODE_COLOURS.length + 1 }, (_, i) => `node-${i}`);
+    expect(colourFor(ids, `node-${NODE_COLOURS.length}`)).toBe(NODE_COLOURS[0]);
+  });
 });
