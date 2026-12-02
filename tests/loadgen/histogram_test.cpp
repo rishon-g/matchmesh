@@ -177,6 +177,21 @@ TEST(HistogramTest, RangesCoverEverySampleInPowersOfTwo) {
     EXPECT_EQ(ranges.back().count, 1u);
 }
 
+TEST(HistogramTest, RangesKeepLargeValuesEitherSideOfAPowerOfTwoApart) {
+    // Above 64 us each bucket holds many values, so this checks a whole bucket
+    // is counted in the range of the values it holds.
+    LatencyHistogram h;
+    h.record(1'023us);  // [512, 1024)
+    h.record(1'024us);  // [1024, 2048)
+    const auto ranges = h.ranges();
+    ASSERT_EQ(ranges.size(), 2u);
+    EXPECT_EQ(ranges[0].low, 512us);
+    EXPECT_EQ(ranges[0].count, 1u);
+    EXPECT_EQ(ranges[1].low, 1'024us);
+    EXPECT_EQ(ranges[1].high, 2'048us);
+    EXPECT_EQ(ranges[1].count, 1u);
+}
+
 TEST(HistogramTest, ZeroSamplesGetTheirOwnZeroToOneRange) {
     LatencyHistogram h;
     h.record(0us);
