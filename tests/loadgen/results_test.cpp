@@ -37,5 +37,15 @@ TEST(RunResultTest, LobbiesOnlyCountsPlayersWhoEndedInALobby) {
     EXPECT_EQ(run.lobbies(), 1u);
 }
 
+TEST(RunResultTest, AnEmptyRunReportsZeroForEverySummary) {
+    const RunResult run;
+    for (const FinalStatus status : {FinalStatus::kInLobby, FinalStatus::kQueued, FinalStatus::kNotFound,
+                                     FinalStatus::kNeverEnqueued, FinalStatus::kUnknown}) {
+        EXPECT_EQ(run.count(status), 0u);
+    }
+    EXPECT_EQ(run.lobbies(), 0u);
+    EXPECT_EQ(run.players_retried(), 0u);
+}
+
 }  // namespace
 }  // namespace matchmesh::loadgen
