@@ -220,5 +220,12 @@ TEST(HistogramTest, DurationsSwitchUnitsAndPrecisionAtTheBoundaries) {
     EXPECT_EQ(format_duration(1'000'000us), "1.00 s");
 }
 
+TEST(HistogramTest, DurationsThatRoundUpMoveToTheNextUnitOrPrecision) {
+    EXPECT_EQ(format_duration(9'994us), "9.99 ms");
+    EXPECT_EQ(format_duration(9'999us), "10.0 ms");
+    EXPECT_EQ(format_duration(999'949us), "999.9 ms");
+    EXPECT_EQ(format_duration(999'990us), "1.00 s");
+}
+
 }  // namespace
 }  // namespace matchmesh::loadgen

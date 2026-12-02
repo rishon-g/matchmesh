@@ -124,10 +124,12 @@ std::vector<LatencyHistogram::Range> LatencyHistogram::ranges() const {
 std::string format_duration(microseconds value) {
     const auto us = static_cast<double>(value.count());
     char text[32];
+    // The cut-offs are where rounding would carry into the next unit or
+    // precision, so 999,990 us prints "1.00 s" rather than "1000.0 ms".
     if (us < 1'000) {
         std::snprintf(text, sizeof text, "%.0f us", us);
-    } else if (us < 1'000'000) {
-        std::snprintf(text, sizeof text, us < 10'000 ? "%.2f ms" : "%.1f ms", us / 1'000);
+    } else if (us < 999'950) {
+        std::snprintf(text, sizeof text, us < 9'995 ? "%.2f ms" : "%.1f ms", us / 1'000);
     } else {
         std::snprintf(text, sizeof text, "%.2f s", us / 1'000'000);
     }
