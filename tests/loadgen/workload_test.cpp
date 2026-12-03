@@ -128,6 +128,15 @@ TEST(WorkloadTest, TheSameSeedGivesTheSameWorkload) {
     EXPECT_TRUE(any_different);
 }
 
+TEST(WorkloadTest, ANegativeOrNanWeightIsRejectedEvenBesideAPositiveOne) {
+    WorkloadConfig negative_region;
+    negative_region.regions = {{"eu", 1.0}, {"asia", -0.5}};
+    EXPECT_THROW((void)make_workload(negative_region), std::invalid_argument);
+    WorkloadConfig nan_mode;
+    nan_mode.modes = {{"ranked", 1.0}, {"casual", NAN}};
+    EXPECT_THROW((void)make_workload(nan_mode), std::invalid_argument);
+}
+
 TEST(WorkloadTest, NonsenseConfigsAreRejected) {
     EXPECT_THROW((void)make_workload({.arrivals_per_second = -1}), std::invalid_argument);
     EXPECT_THROW((void)make_workload({.rating_min = 10, .rating_max = 5}), std::invalid_argument);
