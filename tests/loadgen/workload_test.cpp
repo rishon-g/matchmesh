@@ -31,6 +31,15 @@ TEST(WorkloadTest, MakesTheRequestedPlayersWithUniqueIdsInArrivalOrder) {
     EXPECT_EQ(players.front().arrives_at, 0us);
 }
 
+TEST(WorkloadTest, PlayerIdsAreThePrefixFollowedByTheirIndex) {
+    const auto players = make_workload({.players = 3, .id_prefix = "load-"});
+    ASSERT_EQ(players.size(), 3u);
+    EXPECT_EQ(players[0].id, "load-0");
+    EXPECT_EQ(players[1].id, "load-1");
+    EXPECT_EQ(players[2].id, "load-2");
+    EXPECT_EQ(make_workload({.players = 1}).front().id, "p0");
+}
+
 TEST(WorkloadTest, ArrivalsAverageTheTargetRate) {
     const auto players = make_workload({.players = 10'000, .arrivals_per_second = 1'000});
     // 10,000 arrivals at 1,000/s: about 10 s, within a few percent.
