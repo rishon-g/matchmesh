@@ -30,6 +30,11 @@ TEST(ParsePeersTest, RejectsMalformedEntries) {
     EXPECT_THROW((void)parse_peers("node-a=a:1,node-a=b:2"), std::invalid_argument);  // twice
 }
 
+TEST(ParsePeersTest, CatchesADuplicateIdThatDiffersOnlyInSpaces) {
+    // IDs are trimmed before the duplicate check, so " node-a" and "node-a " clash.
+    EXPECT_THROW((void)parse_peers(" node-a=a:1,node-a =b:2"), std::invalid_argument);
+}
+
 TEST(RouterTest, ASingleNodeOwnsEveryQueue) {
     const Router router("node-a", {});
     EXPECT_EQ(router.members().size(), 1u);
