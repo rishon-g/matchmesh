@@ -220,6 +220,7 @@ int main(int argc, char** argv) {
         return EXIT_SUCCESS;
     }
 
+    std::cerr << "unknown command: " << command << "\n";
     print_usage();
     return EXIT_FAILURE;
 }
