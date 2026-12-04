@@ -63,7 +63,7 @@ struct Options {
 
 void print_usage() {
     std::cerr << "usage:\n"
-              << "  matchmesh_node --id <node-id> --listen <host:port> [--workers <n>]\n"
+              << "  matchmesh_node --id <node-id> --listen <host:port> [--workers <1-256>]\n"
               << "                 [--peers <id=host:port,...>]\n"
               << "  matchmesh_node --id <node-id> --ping <host:port>\n"
               << "flags may instead come from MATCHMESH_NODE_ID, MATCHMESH_LISTEN,\n"
