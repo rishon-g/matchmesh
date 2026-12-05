@@ -88,6 +88,14 @@ TEST(InvariantTest, LobbiesOfTheWrongSizeAreCaught) {
     EXPECT_EQ(report.bad_lobbies, 1u);
 }
 
+TEST(InvariantTest, LobbySizeIsCheckedAgainstTheSizeAskedFor) {
+    const std::vector<std::string> three = {"a", "b", "c"};
+    const std::vector<PlayerResult> players = {
+        in_lobby("a", "L1", three), in_lobby("b", "L1", three), in_lobby("c", "L1", three)};
+    EXPECT_TRUE(check_invariants(players, 3).ok());
+    EXPECT_EQ(check_invariants(healthy(), 3).bad_lobbies, 1u);  // four players, not three
+}
+
 TEST(InvariantTest, MembersWhoDisagreeAboutTheirLobbyAreCaught) {
     auto players = healthy();
     players[3].lobby_players = {"a", "b", "c", "e"};
