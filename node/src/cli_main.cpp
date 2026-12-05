@@ -124,6 +124,12 @@ int main(int argc, char** argv) {
     const std::string& player = args[3];
     const std::string& region = args[5];
     const std::string& mode = args[6];
+    // Check the command first, so a typo isn't reported as a bad rating.
+    if (command != "enqueue" && command != "get-lobby" && command != "cancel") {
+        std::cerr << "unknown command: " << command << "\n";
+        print_usage();
+        return EXIT_FAILURE;
+    }
     int rating = 0;
     const std::string& rating_text = args[4];
     // from_chars, unlike stoi, refuses "1300x" instead of reading it as 1300.
@@ -220,7 +226,5 @@ int main(int argc, char** argv) {
         return EXIT_SUCCESS;
     }
 
-    std::cerr << "unknown command: " << command << "\n";
-    print_usage();
-    return EXIT_FAILURE;
+    return EXIT_FAILURE;  // not reached: the command was checked before the rating
 }
