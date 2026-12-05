@@ -55,9 +55,15 @@ std::vector<std::string> split(std::string_view text) {
     std::size_t start = 0;
     while (start <= text.size()) {
         const std::size_t comma = text.find(',', start);
-        const std::string_view part =
+        std::string_view part =
             text.substr(start, comma == std::string_view::npos ? std::string_view::npos
                                                                : comma - start);
+        // Drop spaces around each target, as parse_peers does for MATCHMESH_PEERS,
+        // so "a:1, b:2" doesn't try to dial " b:2".
+        const auto first = part.find_first_not_of(" \t");
+        part = first == std::string_view::npos
+                   ? std::string_view{}
+                   : part.substr(first, part.find_last_not_of(" \t") - first + 1);
         if (!part.empty()) {
             parts.emplace_back(part);
         }
