@@ -173,6 +173,20 @@ TEST_F(MatcherTest, ChoosesTheTightestOfSeveralGroupsAroundTheAnchor) {
     EXPECT_EQ(ids_of(lobbies.front()), (std::vector<std::string>{"c", "bob", "d", "e"}));
 }
 
+TEST_F(MatcherTest, AmongEquallyTightGroupsTheLowerRatedOneIsChosen) {
+    // Both runs of four around "anchor" span 30 points. The scan keeps the
+    // first smallest spread it finds, so the tie goes to the lower-rated run.
+    add({{"anchor", 1200}}, t0_);
+    add({{"a", 1180}, {"b", 1190}, {"c", 1210}, {"d", 1220}}, t0_ + 1s);
+
+    const auto lobbies = matcher_.match(queue_, t0_ + 1s);
+
+    ASSERT_EQ(lobbies.size(), 1u);
+    EXPECT_EQ(ids_of(lobbies.front()), (std::vector<std::string>{"a", "b", "anchor", "c"}));
+    ASSERT_EQ(queue_.size(), 1u);
+    EXPECT_EQ(queue_.begin()->player.id, "d");
+}
+
 TEST_F(MatcherTest, FormsSeveralLobbiesInOneCall) {
     add({{"a1", 1000}, {"a2", 1010}, {"a3", 1020}, {"a4", 1030},
          {"b1", 1300}, {"b2", 1310}, {"b3", 1320}, {"b4", 1330}},
