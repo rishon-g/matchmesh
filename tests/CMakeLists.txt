@@ -43,8 +43,8 @@ gtest_discover_tests(matchmesh_loadgen_tests)
 
 # ---- Node service tests (real gRPC server, in-process) ----
 # Skipped in the tsan build: the gRPC packages from apt aren't compiled with
-# ThreadSanitizer, so TSan reports false races inside gRPC itself. TSan runs
-# on core (above), where every line is ours.
+# ThreadSanitizer, so TSan reports false races inside gRPC itself. TSan still
+# runs the core, sim and loadgen tests above, which don't use gRPC.
 if(NOT CMAKE_CXX_FLAGS MATCHES "-fsanitize=thread")
     add_executable(matchmesh_node_tests
         node/matchmaking_service_test.cpp
