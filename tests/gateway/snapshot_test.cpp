@@ -184,6 +184,20 @@ TEST(SnapshotTest, LobbiesFormedAtTheSameTimeAreOrderedByDescendingId) {
     EXPECT_EQ(doc["lobbies"][2]["id"].s(), "L-a");
 }
 
+TEST(SnapshotTest, LobbyTimesKeepTheirMillisecondsAndOrderWithinASecond) {
+    auto a = view(1, {"node-a"});
+    add_lobby(a, "L-b", 100);
+    add_lobby(a, "L-a", 100);  // a lower ID, so only the milliseconds put it first
+    a.mutable_recent_lobbies(0)->mutable_formed_at()->set_nanos(250'000'000);
+    a.mutable_recent_lobbies(1)->mutable_formed_at()->set_nanos(750'999'999);
+    const auto doc = parse(build_snapshot({{"node-a", "a:1", a}}));
+
+    ASSERT_EQ(doc["lobbies"].size(), 2u);
+    EXPECT_EQ(doc["lobbies"][0]["id"].s(), "L-a");
+    EXPECT_EQ(doc["lobbies"][0]["formed_at"].i(), 100'750);  // sub-millisecond part dropped
+    EXPECT_EQ(doc["lobbies"][1]["formed_at"].i(), 100'250);
+}
+
 TEST(SnapshotTest, NobodyAnsweringStillGivesAValidDocument) {
     const auto doc = parse(build_snapshot({{"node-a", "a:1", std::nullopt}}));
     EXPECT_EQ(doc["epoch"].u(), 0u);
