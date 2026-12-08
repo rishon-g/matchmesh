@@ -232,6 +232,20 @@ TEST(HashRingTest, QueueKeysUseTheirStringForm) {
     EXPECT_EQ(ring.owners(key, 2), ring.owners(to_string(key), 2));
 }
 
+TEST(HashRingTest, PositionIsWhereOwnerStartsLooking) {
+    // The gateway draws each queue at position(key), so the first point at or
+    // after it (wrapping) must belong to the key's owner.
+    const HashRing ring = five_node_ring();
+    const std::vector<HashRing::Point> points = ring.points();
+    for (int i = 0; i < 100; ++i) {
+        const QueueKey key = make_queue_key("region-" + std::to_string(i), "ranked", 1300);
+        EXPECT_EQ(HashRing::position(key), HashRing::position(to_string(key)));
+        const auto at = std::ranges::lower_bound(points, HashRing::position(key), {},
+                                                 &HashRing::Point::position);
+        EXPECT_EQ(ring.owner(key), (at == points.end() ? points.front() : *at).node) << i;
+    }
+}
+
 // ---- Distribution (the plan's Phase 4 test) ----
 
 TEST(HashRingDistributionTest, KeysAreSpreadEvenlyAcrossFiveNodes) {
