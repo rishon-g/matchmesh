@@ -33,6 +33,20 @@ TEST(ConvertTest, LobbySurvivesARoundTripThroughProto) {
     EXPECT_LT(std::chrono::abs(back.formed_at - lobby.formed_at), std::chrono::seconds(1));
 }
 
+TEST(ConvertTest, TimestampsCarryWallClockTimeWithTheSameAge) {
+    // Other nodes and the gateway read the Timestamp as wall-clock time, so a
+    // point 90 s in the past must come out as roughly system_clock::now() - 90 s.
+    v1::Lobby proto;
+    to_proto(core::Clock::now() - std::chrono::seconds(90), proto.mutable_formed_at());
+    const auto wall_age = std::chrono::system_clock::now().time_since_epoch() -
+                          std::chrono::seconds(proto.formed_at().seconds()) -
+                          std::chrono::nanoseconds(proto.formed_at().nanos());
+
+    EXPECT_GE(proto.formed_at().nanos(), 0);
+    EXPECT_LT(proto.formed_at().nanos(), 1'000'000'000);
+    EXPECT_LT(std::chrono::abs(wall_age - std::chrono::seconds(90)), std::chrono::seconds(1));
+}
+
 TEST(ConvertTest, AnEnqueueChangeSurvivesARoundTripThroughProto) {
     const core::ShardChange change{
         core::make_queue_key("us-west", "ranked", 2100), 42,
