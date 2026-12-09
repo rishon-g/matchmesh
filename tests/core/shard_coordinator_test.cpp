@@ -252,5 +252,21 @@ TEST_F(ShardCoordinatorTest, AHandOverCopyIsAcceptedButIgnoredByAPrimaryAlreadyS
     EXPECT_EQ(info->queued, 1U);
 }
 
+TEST_F(ShardCoordinatorTest, OnlyThePrimaryReportsServingAQueueWithItsBackupAndQueueLength) {
+    settle();
+    const Placement place = node("node-a").placement(queue_);
+    TestNode& primary = node(place.primary);
+    ASSERT_FALSE(primary.coordinator().admit(queue_).has_value());
+    ASSERT_EQ(primary.engine().enqueue({"p1", 700}, "us-west", "ranked").result,
+              EnqueueResult::kAdded);
+
+    const auto served = primary.coordinator().served_shards();
+    ASSERT_EQ(served.size(), 1U);
+    EXPECT_EQ(served[0].queue, queue_);
+    EXPECT_EQ(served[0].backup, place.backup);
+    EXPECT_EQ(served[0].queued, 1U);
+    EXPECT_TRUE(node(*place.backup).coordinator().served_shards().empty()) << "it holds a replica";
+}
+
 }  // namespace
 }  // namespace matchmesh::core
