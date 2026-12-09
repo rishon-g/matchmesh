@@ -224,5 +224,15 @@ TEST_F(ShardCoordinatorTest, APeerReportingNoProgressUnsettlesTheViewUntilItRepo
     EXPECT_TRUE(coordinator.settled(view));
 }
 
+TEST_F(ShardCoordinatorTest, AViewListingAnotherIncarnationOfThisNodeIsNeverSettled) {
+    settle();
+    ShardCoordinator& coordinator = node("node-a").coordinator();
+    MembershipView view = node("node-a").view();
+    ASSERT_TRUE(coordinator.settled(view));
+
+    view.incarnations["node-a"] = 2;  // a view naming a later process on node-a, not this one
+    EXPECT_FALSE(coordinator.settled(view));
+}
+
 }  // namespace
 }  // namespace matchmesh::core
