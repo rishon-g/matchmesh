@@ -234,5 +234,23 @@ TEST_F(ShardCoordinatorTest, AViewListingAnotherIncarnationOfThisNodeIsNeverSett
     EXPECT_FALSE(coordinator.settled(view));
 }
 
+TEST_F(ShardCoordinatorTest, AHandOverCopyIsAcceptedButIgnoredByAPrimaryAlreadyServingTheQueue) {
+    settle();
+    const Placement place = node("node-a").placement(queue_);
+    TestNode& primary = node(place.primary);
+    ASSERT_FALSE(primary.coordinator().admit(queue_).has_value());
+    ASSERT_EQ(primary.engine().enqueue({"p1", 700}, "us-west", "ranked").result,
+              EnqueueResult::kAdded);
+
+    ShardState newer_but_empty;
+    newer_but_empty.queue = queue_;
+    newer_but_empty.sequence = 99;
+    EXPECT_TRUE(primary.coordinator().receive(*place.backup, 1, newer_but_empty).accepted);
+    const auto info = primary.engine().shard_info(queue_);
+    ASSERT_TRUE(info.has_value());
+    EXPECT_EQ(info->role, ShardRole::kPrimary);
+    EXPECT_EQ(info->queued, 1U);
+}
+
 }  // namespace
 }  // namespace matchmesh::core
