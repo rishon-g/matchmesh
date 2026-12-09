@@ -212,5 +212,17 @@ TEST_F(ShardCoordinatorTest, TheBackupTakesOverWithEveryPlayerOnceSettled) {
     ASSERT_EQ(heir.coordinator().served_shards().size(), 1U);
 }
 
+TEST_F(ShardCoordinatorTest, APeerReportingNoProgressUnsettlesTheViewUntilItReportsAgain) {
+    settle();
+    ShardCoordinator& coordinator = node("node-a").coordinator();
+    const MembershipView view = node("node-a").view();
+    ASSERT_TRUE(coordinator.settled(view));
+
+    coordinator.record_progress("node-b", std::nullopt);  // e.g. node-b just restarted
+    EXPECT_FALSE(coordinator.settled(view));
+    coordinator.record_progress("node-b", view.epoch);
+    EXPECT_TRUE(coordinator.settled(view));
+}
+
 }  // namespace
 }  // namespace matchmesh::core
