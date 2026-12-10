@@ -69,6 +69,12 @@ TEST(WorkloadTest, RateZeroSendsEveryoneAtOnce) {
     EXPECT_TRUE(std::ranges::all_of(players, [](const auto& p) { return p.arrives_at == 0us; }));
 }
 
+TEST(WorkloadTest, ZeroPlayersGivesAnEmptyWorkloadButTheConfigIsStillChecked) {
+    EXPECT_TRUE(make_workload({.players = 0}).empty());
+    EXPECT_THROW((void)make_workload({.players = 0, .arrivals_per_second = -1}),
+                 std::invalid_argument);
+}
+
 TEST(WorkloadTest, RatingsFollowABellCurveWithinTheLimits) {
     const auto players = make_workload({.players = 20'000});
     double sum = 0;
