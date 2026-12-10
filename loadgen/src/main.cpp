@@ -15,6 +15,7 @@
 // everyone who was enqueued must be in exactly one lobby or still queued.
 // Exits 0 if every player was enqueued and every invariant holds, 1 otherwise.
 
+#include <algorithm>
 #include <chrono>
 #include <cctype>
 #include <cmath>
@@ -22,8 +23,6 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
-#include <map>
-#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
